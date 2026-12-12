@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Minh Nguyên Booking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap&subset=vietnamese" media="print" onload="this.media='all'">
+<style>
+  /* ===== Giao diện: hệ "giấy ngà + một màu xanh chanh" (xem design-ctm/design.md) ===== */
+  :root{
+    --bg:#F5F5EB;--panel:#FFFFFF;--panel-soft:#FAFAF5;--ink:#14140F;--muted:#6E6E64;--subtle:#838377;--line:#D2D2C8;
+    --accent:#BEFF50;--accent-ink:#14140F;--accent-soft:#EEFFD0;--soft:#F5F5EB;
+    --warn:#8A4A00;--warn-bg:#FFE9DF;--ok:#2F5A00;--ok-bg:#E4F8C2;--bad:#A3241B;--bad-bg:#FDE3E0;--lock:#FFF6D6;
+    --info-bg:#DCF3FD;--purple-bg:#EFE3FF;
+    --r-control:10px;--r-pill:999px;--r-card:24px;
+    --font:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);font-size:15px;line-height:1.5;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+
+  /* Thanh trên cùng: viên thuốc nổi */
+  .topbar{position:sticky;top:10px;z-index:10;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 16px 0;padding:10px 12px 10px 20px;background:var(--panel);border-radius:var(--r-pill);border:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+  .brand-icon{flex:none;display:block}
+  .brand-text{display:flex;flex-direction:column;line-height:1}
+  .brand-name{font-weight:500;font-size:20px;letter-spacing:-.6px}
+  .brand-sub{font-weight:500;font-size:9.5px;letter-spacing:2.6px;color:var(--muted);margin-top:4px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tabs button{border-radius:var(--r-pill);border-color:transparent;background:transparent}
+  .tabs button:hover{background:var(--bg)}
+  .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  @media (max-width:600px){.topbar{border-radius:var(--r-card);padding:10px 12px}.brand-name{font-size:18px}.brand-icon{width:34px;height:34px}.tabs{width:100%;flex-wrap:nowrap;gap:4px}.tabs button{flex:1;padding:8px 6px;font-size:13px;white-space:nowrap}}
+
+  .errbar{margin:10px 16px 0;border-radius:14px;background:var(--bad-bg);color:var(--bad);padding:10px 16px;font-size:14px;border:1px solid #F3B8B2;white-space:pre-line}
+  .demo{margin:10px 16px 0;border-radius:14px;background:var(--lock);color:#6B4E00;padding:8px 16px;font-size:13px;border:1px solid #F1DC94}
+  .view{display:none;padding:16px}
+  .view.on{display:block}
+  .layout{display:grid;grid-template-columns:440px minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+
+  /* Khung trắng bo lớn, không đổ bóng */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);padding:20px}
+  .form-panel{max-height:calc(100vh - 110px);overflow:auto}
+  @media (max-width:960px){.form-panel{max-height:none}}
+  @media (max-width:600px){.panel{padding:16px;border-radius:18px}}
+  fieldset{border:none;padding:0;margin:0 0 24px}
+  fieldset.internal{background:var(--lock);border:1px dashed #E0C25A;border-radius:18px;padding:12px 14px}
+  legend{font-weight:500;font-size:18px;letter-spacing:-.36px;color:var(--ink);padding:0;margin-bottom:2px}
+  fieldset.internal legend{color:#6B4E00}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+
+  /* Ô nhập */
+  input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-control);font:inherit;font-size:16px;background:var(--panel);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+  @media (min-width:961px){input,select,textarea{font-size:14px}}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px var(--accent)}
+  input[readonly]{background:var(--panel-soft);color:var(--muted)}
+  textarea{min-height:70px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .hint{font-size:12px;color:var(--subtle);margin-top:5px}
+
+  /* Nút: pill, nút chính xanh chanh */
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  button{font:inherit;font-size:14px;font-weight:500;padding:10px 16px;border-radius:var(--r-pill);border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:background .15s,transform .05s}
+  button:hover{background:var(--bg)}
+  button:active{transform:translateY(1px)}
+  button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  button.primary:hover{background:#ADF03C;border-color:#ADF03C}
+  button:disabled{opacity:.55;cursor:wait}
+  .inline{display:flex;gap:6px}.inline input{flex:1}
+  .actionbar{position:sticky;bottom:-20px;background:var(--panel);padding:14px 0 6px;border-top:1px solid var(--line);margin-top:8px}
+
+  .preview-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .preview-head h2{font-size:18px;font-weight:500;letter-spacing:-.36px;margin:0;color:var(--ink)}
+  .sizer{overflow:hidden;border-radius:10px}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:var(--r-pill);font-size:14px;z-index:50;display:none;max-width:calc(100% - 32px)}
+
+  /* Danh sách */
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  @media (max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+  .stat:first-child{background:var(--accent);border-color:var(--accent)}
+  .stat:first-child .k{color:var(--ink)}
+  .stat .k{font-size:13px;color:var(--muted)}
+  .stat .v{font-size:26px;font-weight:500;letter-spacing:-.78px;line-height:1.1;margin-top:6px}
+  .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:14px}
+  .filters input,.filters select{border-radius:var(--r-pill);padding-left:16px}
+  @media (max-width:700px){.filters{grid-template-columns:1fr 1fr}.filters .search{grid-column:1/-1}}
+  .cards{display:grid;gap:10px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 18px;cursor:pointer;transition:border-color .15s}
+  .card:hover{border-color:var(--ink)}
+  .card .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .card .id{font-size:12px;color:var(--subtle)}
+  .card .name{font-weight:500;font-size:17px;letter-spacing:-.34px}
+  .card .meta{font-size:13px;color:var(--muted);margin-top:4px}
+  .card .money{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:8px}
+  .card .money b{font-weight:500}
+
+  /* Nhãn trạng thái: pill nền pastel, chữ đậm màu */
+  .chip{font-size:12px;font-weight:500;padding:3px 10px;border-radius:var(--r-pill);background:var(--info-bg);color:#0E4A63;white-space:nowrap}
+  .chip.s-coc{background:var(--warn-bg);color:var(--warn)}
+  .chip.s-du,.chip.s-xong{background:var(--ok-bg);color:var(--ok)}
+  .chip.s-huy{background:var(--bad-bg);color:var(--bad)}
+  .due{color:var(--bad);font-weight:500}
+  .empty{text-align:center;color:var(--muted);padding:40px;background:var(--panel);border:1px dashed var(--line);border-radius:20px}
+  .settings{max-width:640px}
+
+  /* ===== Bảng màu phụ (lấy từ bản trích xuất: cam, tím, xanh trời, hồng, vàng) ===== */
+  :root{--c-lime:#BEFF50;--c-orange:#FF8C5F;--c-purple:#C8A0FF;--c-cyan:#82DCFA;--c-pink:#FAB9FA;--c-yellow:#FFBE00;
+    --c-lime-soft:#EEFFD0;--c-orange-soft:#FFE6DC;--c-purple-soft:#F1E7FF;--c-cyan-soft:#E2F6FE;--c-pink-soft:#FEEDFE;--c-yellow-soft:#FFF3CC}
+
+  /* Logo: thêm 4 chấm màu thương hiệu */
+  /* (đã thay dải màu cạnh tên bằng logo lịch) */
+
+  /* Tiêu đề từng mục: viên thuốc màu, mỗi mục một màu */
+  legend{display:inline-block;padding:6px 16px;border-radius:var(--r-pill);font-size:16px;margin-bottom:6px}
+  fieldset:nth-of-type(6n+1) legend{background:var(--c-lime)}
+  fieldset:nth-of-type(6n+2) legend{background:var(--c-cyan)}
+  fieldset:nth-of-type(6n+3) legend{background:var(--c-purple)}
+  fieldset:nth-of-type(6n+4) legend{background:var(--c-orange)}
+  fieldset:nth-of-type(6n+5) legend{background:var(--c-yellow)}
+  fieldset:nth-of-type(6n+6) legend{background:var(--c-pink)}
+  fieldset.internal legend{background:var(--c-yellow);color:var(--ink)}
+  fieldset.internal{background:var(--c-yellow-soft);border-color:var(--c-yellow)}
+
+  /* Ô thống kê: 4 màu đặc */
+  .stat{border:none}
+  .stat:nth-child(4n+1){background:var(--c-lime)}
+  .stat:nth-child(4n+2){background:var(--c-cyan)}
+  .stat:nth-child(4n+3){background:var(--c-purple)}
+  .stat:nth-child(4n+4){background:var(--c-orange)}
+  .stat .k{color:var(--ink);opacity:.75}
+
+  /* Nhãn trạng thái: mỗi trạng thái một màu */
+  .chip{background:var(--c-cyan);color:var(--ink)}
+  .chip.s-dat{background:var(--c-purple);color:var(--ink)}
+  .chip.s-coc{background:var(--c-orange);color:var(--ink)}
+  .chip.s-du{background:var(--c-lime);color:var(--ink)}
+  .chip.s-xong{background:var(--ink);color:var(--c-lime)}
+  .chip.s-huy{background:var(--c-pink);color:#7A1F5C}
+
+  /* Thẻ booking: dải màu bên trái theo trạng thái */
+  .card{border-left:8px solid var(--c-cyan)}
+  .card:has(.s-dat){border-left-color:var(--c-purple)}
+  .card:has(.s-coc){border-left-color:var(--c-orange)}
+  .card:has(.s-du){border-left-color:var(--c-lime)}
+  .card:has(.s-xong){border-left-color:var(--ink)}
+  .card:has(.s-huy){border-left-color:var(--c-pink);opacity:.75}
+  .card:hover{border-color:var(--ink);border-left-color:inherit}
+
+  /* Khung xem trước phiếu: dải tối như website gốc */
+  .layout > .panel:not(.form-panel){background:var(--ink);border-color:var(--ink)}
+  .preview-head h2{color:#fff}
+  .preview-head h2::before{content:"Khách thấy";display:inline-block;margin-right:10px;padding:3px 12px;border-radius:var(--r-pill);background:var(--c-pink);color:var(--ink);font-size:13px;vertical-align:middle}
+
+  /* Nút phụ có màu */
+  #btnPdf{background:var(--c-cyan);border-color:var(--c-cyan)}
+  #btnPng{background:var(--c-purple);border-color:var(--c-purple)}
+  #btnPdf:hover,#btnPng:hover{filter:brightness(.95)}
+  #btnAuto{background:var(--c-yellow-soft);border-color:var(--c-yellow)}
+
+  /* Tab đang chọn: nền đen chữ xanh chanh */
+  .tabs button.on{color:var(--c-lime)}
+  .toast{background:var(--ink);color:var(--c-lime)}
+
+  /* ===== Nút đổi giao diện Sáng / Tối ===== */
+  .theme-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-color:var(--line);background:var(--panel-soft);font-size:13px;white-space:nowrap}
+  .theme-btn .ic{font-size:15px;line-height:1}
+  @media (max-width:600px){.theme-btn .lbl{display:none}.theme-btn{padding:8px 10px}}
+
+  /* ===== GIAO DIỆN TỐI ===== */
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0F0F0B;--panel:#1B1B16;--panel-soft:#24241E;--ink:#F2F2E8;--muted:#A6A69A;--subtle:#8E8E82;--line:#34342C;
+    --lock:#2A2513;--c-yellow-soft:#2B2511;--accent-ink:#14140F;
+    --bad:#FF9E94;--bad-bg:#3A1714;--warn:#FFB38F;--ok:#C9FF7A
+  }
+  :root[data-theme="light"]{color-scheme:light}
+  /* Chữ trên ô màu sáng (xanh chanh, cam, tím...) luôn giữ màu đen */
+  :root[data-theme="dark"] legend,
+  :root[data-theme="dark"] .stat, :root[data-theme="dark"] .stat .k,
+  :root[data-theme="dark"] .chip,
+  :root[data-theme="dark"] button.primary, :root[data-theme="dark"] #btnPdf, :root[data-theme="dark"] #btnPng,
+  :root[data-theme="dark"] .preview-head h2::before{color:#14140F}
+  :root[data-theme="dark"] .chip.s-huy{color:#7A1F5C}
+  /* Những chỗ đang dùng nền đen thì đổi cho hợp nền tối */
+  :root[data-theme="dark"] .tabs button.on{background:var(--c-lime);border-color:var(--c-lime);color:#14140F}
+  :root[data-theme="dark"] .chip.s-xong{background:#F2F2E8;color:#14140F}
+  :root[data-theme="dark"] .toast{background:var(--c-lime);color:#14140F}
+  :root[data-theme="dark"] .layout > .panel:not(.form-panel){background:#000;border-color:var(--line)}
+  :root[data-theme="dark"] .demo{color:#F1DC94;border-color:#5A4B1C}
+  :root[data-theme="dark"] .errbar{border-color:#6B2620}
+  :root[data-theme="dark"] fieldset.internal legend{color:#14140F}
+  :root[data-theme="dark"] button:hover{background:var(--panel-soft)}
+  :root[data-theme="dark"] button.primary:hover{background:#ADF03C}
+  :root[data-theme="dark"] .card:has(.s-huy){opacity:.6}
+
+  /* Nút xóa: viền đỏ, nằm cuối hàng */
+  button.danger{margin-left:auto;border-color:var(--bad);color:var(--bad);background:transparent}
+  button.danger:hover{background:var(--bad-bg)}
+
+  /* ===== Danh sách: 5 ô thống kê ===== */
+  .stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+  @media (max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats .stat:last-child{grid-column:1/-1}}
+  .stat:nth-child(5n+1){background:var(--c-lime)}
+  .stat:nth-child(5n+2){background:var(--c-cyan)}
+  .stat:nth-child(5n+3){background:var(--c-yellow)}
+  .stat:nth-child(5n+4){background:var(--c-orange)}
+  .stat:nth-child(5n+5){background:var(--c-purple)}
+  .stat .s{font-size:12px;color:#14140F;opacity:.7;margin-top:4px}
+
+
+  /* ===== Đổi trạng thái ngay trên thẻ ===== */
+  .st-wrap{position:relative;display:inline-flex;align-items:center;padding:0;cursor:pointer}
+  .st-wrap::after{content:"▾";position:absolute;right:10px;pointer-events:none;font-size:11px}
+  .st-select{appearance:none;-webkit-appearance:none;width:auto;border:none;background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:500;padding:5px 26px 5px 12px;border-radius:var(--r-pill);cursor:pointer}
+  .st-select:focus{box-shadow:0 0 0 3px var(--ink);border:none}
+  .st-select option{color:#14140F;background:#fff}
+  .st-select:disabled{opacity:.5;cursor:wait}
+  .card .hint-click{font-size:12px;color:var(--subtle);margin-top:6px}
+  .card .money .paid-v{color:var(--ok)}
+  :root[data-theme="dark"] .st-wrap.s-xong{color:#14140F}
+
+  /* Nhãn "Đã ở xong" (tự gắn khi qua ngày trả phòng) */
+  .stayed{display:inline-block;margin-left:8px;vertical-align:middle;font-size:11px;font-weight:500;letter-spacing:0;padding:2px 9px;border-radius:var(--r-pill);border:1px solid var(--line);color:var(--muted)}
+  .stayed.owe{border-color:var(--bad);color:var(--bad)}
+  /* ===== Báo cáo tiền của 1 booking ===== */
+  .card .hint-open{font-size:12px;color:var(--subtle)}
+  .rp-overlay{position:fixed;inset:0;z-index:40;background:rgba(10,10,8,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow:auto}
+  .rp-box{width:100%;max-width:760px;background:var(--panel);color:var(--ink);border-radius:28px;padding:24px;border:1px solid var(--line)}
+  .rp-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:16px}
+  .rp-eyebrow{display:inline-block;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:var(--r-pill);background:var(--c-pink);color:#14140F;margin-bottom:10px}
+  .rp-top h2{margin:0;font-size:28px;font-weight:500;letter-spacing:-.6px;line-height:1.1}
+  .rp-sub{color:var(--muted);font-size:14px;margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .rp-x{flex:none;width:40px;height:40px;padding:0;border-color:var(--line);font-size:16px}
+  .rp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  @media (max-width:640px){.rp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-box{padding:18px;border-radius:22px}.rp-top h2{font-size:23px}}
+  .rp-kpi{border-radius:18px;padding:12px 14px;color:#14140F}
+  .rp-kpi .k{font-size:12px;opacity:.75}
+  .rp-kpi .v{font-size:21px;font-weight:500;letter-spacing:-.5px;margin-top:4px;font-variant-numeric:tabular-nums}
+  .rp-bar{height:10px;border-radius:10px;background:var(--panel-soft);border:1px solid var(--line);overflow:hidden;margin:4px 0 6px}
+  .rp-bar span{display:block;height:100%;background:var(--c-lime)}
+  .rp-barlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:16px}
+  .rp-sec{border:1px solid var(--line);border-radius:18px;padding:6px 16px;margin-bottom:12px}
+  .rp-sec h3{font-size:13px;font-weight:500;color:var(--muted);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.06em}
+  .rp-line{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+  .rp-sec h3 + .rp-line{border-top:none}
+  .rp-line .l{color:var(--muted)}
+  .rp-line .r{text-align:right;font-variant-numeric:tabular-nums}
+  .rp-line .r small{display:block;color:var(--subtle);font-size:12px}
+  .rp-line.big{font-size:16px;font-weight:500}
+  .rp-line.big .l{color:var(--ink)}
+  .rp-red{color:var(--bad)!important;font-weight:500}
+  .rp-green{color:var(--ok)!important;font-weight:500}
+  .rp-note{white-space:pre-line;font-size:14px;padding:4px 0 12px}
+  .rp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  body.rp-open{overflow:hidden}
+  @media print{
+    body.print-report > *:not(#reportModal){display:none!important}
+    body.print-report .rp-overlay{position:static;display:block!important;background:#fff;padding:0;overflow:visible}
+    body.print-report .rp-box{max-width:none;border:none;padding:0;background:#fff;color:#111}
+    body.print-report .rp-x, body.print-report .rp-actions{display:none!important}
+  }
+
+  .ver{margin-top:18px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted);line-height:1.7}
+  #verTag{letter-spacing:.5px;text-transform:none;font-weight:400}
+
+  /* ====== PHIẾU ====== */
+  #voucher{width:794px;background:#fff;color:#111;padding:28px 34px 36px;transform-origin:top left;font-family:Arial,Helvetica,sans-serif;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+  .v-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:14px;border-bottom:1px solid #999}
+  .v-logo img{max-height:110px;max-width:280px;display:block}
+  .v-logo .name{font-size:32px;font-weight:800;color:#1f5fbf;letter-spacing:.5px}
+  .v-title{text-align:right}
+  .v-title h1{margin:0 0 4px;font-size:26px}
+  .v-title .date{font-size:12px}
+  .v-body{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px;font-size:13px;line-height:1.35;align-items:start}
+  table.kv{width:100%;border-collapse:collapse}
+  table.kv td{padding:4px 6px;vertical-align:top}
+  table.kv td.k{width:36%}
+  table.kv td.v{font-weight:700}
+  table.kv td.n{font-weight:400}
+  table.kv tr.total td{background:#e6e6e6;font-size:19px;font-weight:800}
+  table.kv tr.due td{color:#b42318;font-weight:800;font-size:15px}
+  .v-right{background:#efefef;padding:4px}
+  .v-right td.k{width:30%}
+  .sub{display:block;font-size:11px;font-style:italic;font-weight:400}
+  .v-bank{display:flex;gap:16px;align-items:center;margin-top:18px;padding:12px 14px;border:1px solid #bbb;border-radius:6px;font-size:13px;line-height:1.5}
+  .v-bank img{width:120px;height:120px}
+  .v-bank h4{margin:0 0 4px;font-size:14px}
+  .v-policy h2{font-size:18px;text-decoration:underline;margin:22px 0 12px}
+  .v-policy h3{font-size:13px;margin:0 0 8px}
+  .v-policy .ptext{font-size:17px;font-weight:700;white-space:pre-line}
+  .v-foot{margin-top:24px;padding-top:10px;border-top:1px solid #ccc;font-size:11px;color:#444;white-space:pre-line}
+
+  @media print{
+    @page{size:A4;margin:8mm}
+    body{background:#fff}
+    .topbar,.demo,.form-panel,.preview-head,.toast,#viewList,#viewSettings{display:none!important}
+    .view{padding:0}.layout{display:block}
+    .panel{border:none;padding:0}
+    .sizer{height:auto!important;overflow:visible}
+    #voucher{transform:none!important;box-shadow:none;width:100%;padding:0}
+  }
+  /* ===== Màn hình nhập mật khẩu ===== */
+  .login{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-box{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);padding:28px 24px;text-align:center}
+  .login-box h1{font-size:22px;font-weight:600;margin:14px 0 4px}
+  .login-box p{color:var(--muted);margin:0 0 18px;font-size:14px}
+  .login-box input{text-align:center;margin-bottom:12px}
+  .login-box button{width:100%}
+  .login-err{color:var(--bad);background:var(--bad-bg);border-radius:var(--r-control);padding:8px 10px;font-size:14px;margin-bottom:12px;display:none;white-space:pre-line}
+  .logout-row{margin-top:14px}
+</style>
+<script>
+(function(){var t=null;try{t=localStorage.getItem("mn-theme")}catch(e){}
+ if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}
+ document.documentElement.setAttribute("data-theme",t)})();
+function toggleTheme(){var r=document.documentElement,t=r.getAttribute("data-theme")==="dark"?"light":"dark";
+ r.setAttribute("data-theme",t);try{localStorage.setItem("mn-theme",t)}catch(e){}paintThemeBtn()}
+function paintThemeBtn(){var b=document.getElementById("themeBtn");if(!b)return;var d=document.documentElement.getAttribute("data-theme")==="dark";
+ b.innerHTML=d?'<span class="ic">☀️</span><span class="lbl">Sáng</span>':'<span class="ic">🌙</span><span class="lbl">Tối</span>';
+ b.title=d?"Chuyển sang giao diện sáng":"Chuyển sang giao diện tối"}
+document.addEventListener("DOMContentLoaded",paintThemeBtn);
+</script>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><svg class="brand-icon" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#BEFF50"/><rect x="14" y="17.5" width="36" height="31" rx="7" fill="none" stroke="#14140F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 13.5v8M40 13.5v8M14 27h36M24.5 37.5l5.5 5 10-9.5" fill="none" stroke="#14140F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="brand-text"><span class="brand-name">Minh Nguyên</span><span class="brand-sub">BOOKING · <span id="verTag"></span></span></div></div>
+  <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()"><span class="ic">🌙</span><span class="lbl">Tối</span></button>
+  <div class="tabs">
+    <button data-tab="viewEdit" class="on">➕ Booking</button>
+    <button data-tab="viewList">📋 Danh sách</button>
+    <button data-tab="viewSettings">⚙️ Cài đặt</button>
+  </div>
+</div>
+<div class="errbar" id="errBar" style="display:none"></div>
+<div class="demo" id="demoBar" style="display:none">Chế độ xem thử: dữ liệu chỉ lưu tạm trên trình duyệt này. Khi cài vào Google Sheets, dữ liệu sẽ lưu vào bảng tính của bạn.</div>
+
+<!-- ================== TẠO / SỬA BOOKING ================== -->
+<div class="view on" id="viewEdit">
+  <div class="layout">
+    <div class="panel form-panel">
+      <fieldset>
+        <legend>1. Booking</legend>
+        <div class="row">
+          <div><label>Booking ID</label><input id="id" readonly placeholder="Tự tạo khi lưu"></div>
+          <div><label>Trạng thái</label>
+            <select id="status">
+              <option>Đã đặt KS</option><option>Đã cọc</option>
+              <option>Đã thanh toán đủ</option><option>Đã hủy</option>
+            </select></div>
+        </div>
+        <label>Ngày đặt phòng</label>
+        <input id="bookedAt" type="datetime-local" step="1">
+      </fieldset>
+
+      <fieldset>
+        <legend>2. Khách hàng</legend>
+        <label>Tên khách hàng</label><input id="custName">
+        <div class="row">
+          <div><label>Điện thoại</label><input id="custPhone" inputmode="tel"></div>
+          <div><label>Email</label><input id="custEmail" type="email"></div>
+        </div>
+        <div class="row">
+          <div><label>Loại khách</label><select id="custType"><option>Khách lẻ</option><option>Công ty</option><option>CTV / Đại lý</option></select></div>
+          <div><label>Nguồn khách</label><select id="source"><option>Facebook</option><option>TikTok</option><option>Zalo</option><option>Người quen</option><option>Khách cũ</option><option>Khác</option></select></div>
+        </div>
+        <label>Yêu cầu khác</label><input id="request">
+        <label>Phương thức thanh toán</label>
+        <select id="payment"><option>Chuyển khoản ngân hàng</option><option>Tiền mặt</option><option>Thẻ tín dụng</option></select>
+        <label>Ghi chú (hiện trên phiếu)</label>
+        <textarea id="note">Giá phòng đã bao gồm thuế và phí dịch vụ (Bao gồm Ăn sáng)</textarea>
+      </fieldset>
+
+      <fieldset>
+        <legend>3. Khách sạn &amp; phòng</legend>
+        <label>Tên khách sạn</label><input id="hotel">
+        <label>Địa chỉ</label><input id="address">
+        <div class="row">
+          <div><label>Nhận phòng</label><input id="checkIn" type="date"></div>
+          <div><label>Trả phòng</label><input id="checkOut" type="date"></div>
+        </div>
+        <div class="row">
+          <div><label>Số đêm (tự tính)</label><input id="nights" readonly></div>
+          <div><label>Số lượng phòng</label><input id="rooms" type="number" min="1" value="1"></div>
+        </div>
+        <label>Loại phòng</label><input id="roomType">
+        <label>Loại giường</label><input id="bedType">
+      </fieldset>
+
+      <fieldset>
+        <legend>4. Giá &amp; thanh toán (khách thấy)</legend>
+        <label>Giá bán 1 phòng / 1 đêm</label><input id="unitPrice" class="money" inputmode="numeric">
+        <div class="row">
+          <div><label>Giường phụ</label><input id="extraBed" class="money" inputmode="numeric" value="0"></div>
+          <div><label>Ghi chú giường phụ</label><input id="extraBedNote"></div>
+        </div>
+        <div class="row">
+          <div><label>Dịch vụ khác</label><input id="otherSvc" class="money" inputmode="numeric" value="0"></div>
+          <div><label>Ghi chú dịch vụ</label><input id="otherSvcNote"></div>
+        </div>
+        <label>Tổng cộng</label>
+        <div class="inline"><input id="total" class="money" inputmode="numeric"><button type="button" id="btnAuto">↺ Tự tính</button></div>
+        <div class="hint">Tự tính = giá × số đêm × số phòng + giường phụ + dịch vụ khác. Gõ đè nếu muốn số khác.</div>
+        <div class="row">
+          <div><label>Khách đã trả (cọc)</label><input id="paid" class="money" inputmode="numeric" value="0"></div>
+          <div><label>Còn lại (tự tính)</label><input id="due" readonly></div>
+        </div>
+        <label>Hạn thanh toán phần còn lại</label><input id="dueDate" type="date">
+      </fieldset>
+
+      <fieldset class="internal">
+        <legend>🔒 5. Nội bộ (KHÔNG in lên phiếu)</legend>
+        <label>Nhà cung cấp (khách sạn trực tiếp / tên đại lý)</label><input id="supplier">
+        <div class="row">
+          <div><label>Giá vốn (tổng tiền trả NCC)</label><input id="cost" class="money" inputmode="numeric" value="0"></div>
+          <div><label>Lãi (tự tính)</label><input id="profit" readonly></div>
+        </div>
+        <label>Đã trả nhà cung cấp?</label>
+        <select id="supplierPaid"><option>Chưa trả</option><option>Đã cọc</option><option>Đã trả đủ</option></select>
+        <label>Ghi chú nội bộ</label><textarea id="internalNote" placeholder="VD: mã xác nhận của khách sạn, tên sale khách sạn..."></textarea>
+      </fieldset>
+
+      <fieldset>
+        <legend>6. Ghi chú đơn hàng &amp; chính sách</legend>
+        <label>Giá phòng bao gồm (mỗi dòng 1 mục)</label>
+        <textarea id="includes" rows="4">Ăn sáng
+Nước suối, trà, cà phê trong phòng miễn phí
+Sử dụng hồ bơi, wifi trong khách sạn miễn phí</textarea>
+        <label>Mẫu chính sách hủy</label>
+        <select id="policyPreset">
+          <option value="Áp dụng chương trình Khuyến Mãi: Booking không hoàn, không hủy, không thay đổi">Khuyến mãi – không hoàn, không hủy</option>
+          <option value="Hủy miễn phí trước 3 ngày nhận phòng. Hủy trong vòng 3 ngày tính phí 100% đêm đầu tiên.">Hủy miễn phí trước 3 ngày</option>
+          <option value="Hủy miễn phí trước 7 ngày nhận phòng. Hủy trong vòng 7 ngày tính phí 100% tổng tiền phòng.">Hủy miễn phí trước 7 ngày</option>
+          <option value="">Khác (tự nhập)</option>
+        </select>
+        <label>Nội dung chính sách hủy</label><textarea id="policy"></textarea>
+      </fieldset>
+
+      <div class="actionbar btns">
+        <button class="primary" id="btnSave">💾 Lưu</button>
+        <button id="btnPdf">⬇️ PDF / In</button>
+        <button id="btnPng">🖼️ Tải ảnh</button>
+        <button id="btnNew">➕ Booking mới</button>
+        <button id="btnDelete" class="danger" style="display:none">🗑️ Xóa booking</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="preview-head"><h2>Xem trước phiếu gửi khách</h2></div>
+      <div class="sizer" id="sizer">
+        <div id="voucher">
+          <div class="v-head">
+            <div class="v-logo" id="vLogo"></div>
+            <div class="v-title"><h1>Xác nhận đặt phòng</h1><div class="date"><b>Ngày đặt phòng</b>: <span id="vBookedAt"></span></div></div>
+          </div>
+          <div class="v-body">
+            <table class="kv">
+              <tr><td class="k">Booking ID:</td><td class="v" id="vId"></td></tr>
+              <tr><td class="k">Tên khách hàng:</td><td class="v" id="vName"></td></tr>
+              <tr><td class="k">Điện thoại:</td><td class="v" id="vPhone"></td></tr>
+              <tr><td class="k">Email:</td><td class="v" id="vEmail"></td></tr>
+              <tr><td class="k">Yêu cầu khác:</td><td class="v" id="vRequest"></td></tr>
+              <tr><td class="k">Phương thức thanh toán</td><td class="v" id="vPayment"></td></tr>
+              <tr><td class="k">Ghi chú:</td><td class="v n" id="vNote"></td></tr>
+              <tr class="total"><td class="k">Tổng cộng</td><td id="vTotal"></td></tr>
+              <tr id="vPaidRow"><td class="k">Đã thanh toán:</td><td class="v" id="vPaid"></td></tr>
+              <tr id="vDueRow" class="due"><td class="k">Còn lại:</td><td id="vDue"></td></tr>
+              <tr><td class="k">Người phụ trách booking:</td><td class="n" id="vStaff"></td></tr>
+            </table>
+            <div class="v-right">
+              <table class="kv">
+                <tr><td class="k">Tên khách sạn:</td><td class="v" id="vHotel"></td></tr>
+                <tr><td class="k">Địa chỉ:</td><td class="v" id="vAddress"></td></tr>
+                <tr><td class="k">Từ:</td><td class="v" id="vIn"></td></tr>
+                <tr><td class="k">Đến:</td><td class="v" id="vOut"></td></tr>
+                <tr><td class="k">Số đêm:</td><td class="v" id="vNights"></td></tr>
+                <tr><td class="k">Số lượng phòng:</td><td class="v" id="vRooms"></td></tr>
+                <tr><td class="k">Loại phòng:</td><td class="v" id="vRoomType"></td></tr>
+                <tr><td class="k">Loại giường:</td><td class="v" id="vBed"></td></tr>
+                <tr><td class="k">Giường phụ:<span class="sub" id="vExtraNote"></span></td><td class="n" id="vExtra"></td></tr>
+                <tr><td class="k">Dịch vụ khác:<span class="sub" id="vOtherNote"></span></td><td class="n" id="vOther"></td></tr>
+                <tr><td class="k" style="vertical-align:middle">Ghi chú đơn hàng:</td><td class="n" id="vIncludes"></td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="v-bank" id="vBank">
+            <img id="vQr" alt="" style="display:none">
+            <div id="vBankText"></div>
+          </div>
+          <div class="v-policy">
+            <h2>Chính sách hủy hoặc đổi phòng</h2>
+            <h3>1. Điều kiện hủy phòng</h3>
+            <div class="ptext" id="vPolicy"></div>
+          </div>
+          <div class="v-foot" id="vFoot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================== DANH SÁCH ================== -->
+<div class="view" id="viewList">
+  <div class="filters">
+    <input class="search" id="q" placeholder="🔍 Tìm tên khách, SĐT, khách sạn, Booking ID...">
+    <select id="fMonth"></select>
+    <select id="fStatus"><option value="">Tất cả trạng thái</option><option>Đã đặt KS</option><option>Đã cọc</option><option>Đã thanh toán đủ</option><option>Đã hủy</option><option value="__done">✓ Đã ở xong</option></select>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="cards" id="cards"></div>
+</div>
+
+<!-- ================== CÀI ĐẶT ================== -->
+<div class="view" id="viewSettings">
+  <div class="panel settings">
+    <fieldset>
+      <legend>Thương hiệu</legend>
+      <label>Tên thương hiệu (hiện khi chưa có logo)</label><input id="s_company">
+      <label>Logo (ảnh PNG/JPG, nên dưới 1MB)</label><input id="s_logo" type="file" accept="image/*">
+      <div class="btns" style="margin-top:6px"><button id="btnRemoveLogo">Xóa logo</button></div>
+      <label>Chân trang phiếu (hotline, fanpage...)</label><textarea id="s_footer"></textarea>
+    </fieldset>
+    <fieldset>
+      <legend>Người phụ trách (hiện trên phiếu)</legend>
+      <label>Họ tên</label><input id="s_staffName">
+      <div class="row">
+        <div><label>Điện thoại</label><input id="s_staffPhone"></div>
+        <div><label>Email</label><input id="s_staffEmail"></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Tài khoản nhận tiền (để tạo mã QR)</legend>
+      <label>Mã ngân hàng</label><input id="s_bankCode" placeholder="VCB, MB, TCB, ACB, BIDV, VPB, TPB, ICB...">
+      <div class="hint">ICB = VietinBank. Để trống số tài khoản nếu không muốn in phần chuyển khoản.</div>
+      <label>Số tài khoản</label><input id="s_bankAccount" inputmode="numeric">
+      <label>Tên chủ tài khoản (VIẾT HOA KHÔNG DẤU)</label><input id="s_bankHolder">
+    </fieldset>
+    <fieldset>
+      <legend>Khác</legend>
+      <label>Chữ đứng trước Booking ID</label><input id="s_idPrefix">
+    </fieldset>
+    <button class="primary" id="btnSaveSettings">💾 Lưu cài đặt</button>
+    <div class="ver" id="verBox"></div>
+    <div class="logout-row"><button type="button" id="btnLogout">🚪 Đăng xuất (quên mật khẩu trên máy này)</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ================== NHẬP MẬT KHẨU ================== -->
+<div class="login" id="loginBox" style="display:none">
+  <form class="login-box" id="loginForm" autocomplete="on">
+    <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#BEFF50"/><rect x="14" y="17.5" width="36" height="31" rx="7" fill="none" stroke="#14140F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 13.5v8M40 13.5v8M14 27h36M24.5 37.5l5.5 5 10-9.5" fill="none" stroke="#14140F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>Minh Nguyên Booking</h1>
+    <p>Nhập mật khẩu để mở sổ booking</p>
+    <input type="text" name="username" value="minh-nguyen-booking" autocomplete="username" hidden>
+    <input type="password" id="loginPw" autocomplete="current-password" placeholder="Mật khẩu" required>
+    <div class="login-err" id="loginErr"></div>
+    <button class="primary" type="submit" id="loginBtn">🔓 Mở sổ</button>
+  </form>
+</div>
+
+<!-- ================== BÁO CÁO TIỀN CỦA 1 BOOKING (nội bộ) ================== -->
+<div class="rp-overlay" id="reportModal" style="display:none">
+  <div class="rp-box" role="dialog" aria-modal="true" aria-labelledby="rpTitle">
+    <div class="rp-top">
+      <div><div class="rp-eyebrow">Báo cáo tiền · nội bộ</div><h2 id="rpTitle"></h2><div class="rp-sub" id="rpSub"></div></div>
+      <button type="button" class="rp-x" id="rpClose" aria-label="Đóng">✕</button>
+    </div>
+    <div id="rpBody"></div>
+    <div class="rp-actions">
+      <button type="button" class="primary" id="rpEdit">✏️ Mở biểu mẫu (sửa / in phiếu khách)</button>
+      <button type="button" id="rpPrint">🖨️ In báo cáo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= BÁO LỖI LÊN MÀN HÌNH ================= */
+function showError(msg){
+  const e = document.getElementById('errBar');
+  e.textContent = '⚠️ Có lỗi: ' + msg + '\n→ Hãy chụp màn hình này gửi Claude để được sửa.';
+  e.style.display = 'block';
+}
+window.addEventListener('error', ev => showError(ev.message || 'Lỗi không rõ'));
+window.addEventListener('unhandledrejection', ev => showError((ev.reason && (ev.reason.message || ev.reason)) || 'Lỗi không rõ'));
+
+/* Tải thư viện chụp ảnh khi cần (không làm chậm trang) */
+function loadHtml2canvas(){
+  if (window.html2canvas) return Promise.resolve();
+  return new Promise((ok, fail) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+    sc.onload = ok; sc.onerror = () => fail(new Error('Không tải được công cụ tạo ảnh'));
+    document.head.appendChild(sc);
+    setTimeout(() => fail(new Error('Tải công cụ tạo ảnh quá lâu')), 15000);
+  });
+}
+
+/* ================= KẾT NỐI MÁY CHỦ (cổng Apps Script) ================= */
+/* Trang này nằm trên GitHub Pages. Dữ liệu vẫn ở Google Sheets, đi qua "cổng" Apps Script có mật khẩu.
+   Mật khẩu KHÔNG nằm trong mã: người dùng gõ lúc mở trang, trình duyệt nhớ lại (localStorage). */
+const PAGE_VERSION = '2026-12-12 · web 1';
+const NEED_SERVER = 8;   // cần Code.gs từ bản 8 trở lên
+const GATE_URL = 'https://script.google.com/macros/s/AKfycbyrCWjdK3OHlwp8LcYafRaNnqksNqlbQ8qnwbxuHpj2Mj7DnMhX1G_0fyB5UiUhclog/exec';
+const PW_KEY = 'mn-booking-pw';
+const IS_DEMO = /[?&]demo=1/.test(location.search);
+const IS_GAS = !IS_DEMO;   // giữ tên cũ: "đang nối dữ liệu thật"
+const ACTIONS = {
+  apiInit:          () => ['init', {}],
+  apiSaveBooking:   b  => ['saveBooking', { booking: b }],
+  apiDeleteBooking: id => ['deleteBooking', { id: id }],
+  apiSaveSettings:  s  => ['saveSettings', { settings: s }],
+  apiUploadLogo:    u  => ['uploadLogo', { dataUrl: u }],
+  apiRemoveLogo:    () => ['removeLogo', {}],
+};
+function getPw(){ try { return localStorage.getItem(PW_KEY) || ''; } catch(e){ return ''; } }
+function setPw(p){ try { if (p) localStorage.setItem(PW_KEY, p); else localStorage.removeItem(PW_KEY); } catch(e){} }
+function gateError(msg, code){ const e = new Error(msg); e.code = code; return e; }
+
+async function gate(action, data, password){
+  let res;
+  try {
+    // Gửi dạng chữ thường (text/plain) để trình duyệt không hỏi trước (CORS), Apps Script không trả lời được câu hỏi đó
+    res = await fetch(GATE_URL, { method: 'POST', body: JSON.stringify({ action: action, password: password, data: data }) });
+  } catch(e) {
+    throw gateError('Không kết nối được Google. Kiểm tra mạng Internet rồi thử lại.', 'NETWORK');
+  }
+  let out;
+  try { out = await res.json(); }
+  catch(e) { throw gateError('Google trả về dữ liệu lạ (mã ' + res.status + '). Có thể link cổng đã đổi hoặc chưa triển khai "Bất kỳ ai".', 'BAD_RESPONSE'); }
+  if (!out.ok) throw gateError(out.error || 'Lỗi không rõ', out.code);
+  return out;
+}
+
+async function call(fn, ...args){
+  if (fn === 'apiQr') return makeQr(SETTINGS, args[0], args[1]);
+  if (IS_DEMO) return DEMO[fn](...args);
+  const [action, data] = ACTIONS[fn](...args);
+  try {
+    const out = await gate(action, data, getPw());
+    return fn === 'apiInit' ? Object.assign(out.data, { version: out.version }) : out.data;
+  } catch(e) {
+    if (e.code === 'WRONG_PASSWORD') { setPw(''); showLogin('Mật khẩu đã bị đổi. Hãy nhập lại mật khẩu mới.'); }
+    throw e;
+  }
+}
+
+/* ================= MÃ QR VIETQR (tạo ngay trên trang) ================= */
+const BANKS = [
+  ['VCB','Vietcombank','970436'],['ICB','VietinBank','970415'],['CTG','VietinBank','970415'],['BIDV','BIDV','970418'],['VBA','Agribank','970405'],
+  ['MB','MB Bank','970422'],['MBB','MB Bank','970422'],['TCB','Techcombank','970407'],['ACB','ACB','970416'],['VPB','VPBank','970432'],
+  ['TPB','TPBank','970423'],['STB','Sacombank','970403'],['VIB','VIB','970441'],['SHB','SHB','970443'],
+  ['HDB','HDBank','970437'],['OCB','OCB','970448'],['MSB','MSB','970426'],['EIB','Eximbank','970431'],
+  ['SEAB','SeABank','970440'],['LPB','LPBank (LienViet)','970449'],['NAB','Nam A Bank','970428'],['SCB','SCB','970429'],
+];
+const tlv = (id, v) => id + String(v.length).padStart(2,'0') + v;
+function crc16(s){
+  let crc = 0xFFFF;
+  for (let i = 0; i < s.length; i++){
+    crc ^= s.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+  }
+  return crc.toString(16).toUpperCase().padStart(4,'0');
+}
+function vietQrPayload(bin, account, amount, info){
+  const clean = String(info||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9 ]/g,'').slice(0,50);
+  const s = tlv('00','01') + tlv('01', amount > 0 ? '12' : '11')
+    + tlv('38', tlv('00','A000000727') + tlv('01', tlv('00', bin) + tlv('01', String(account))) + tlv('02','QRIBFTTA'))
+    + tlv('53','704') + (amount > 0 ? tlv('54', String(Math.round(amount))) : '') + tlv('58','VN')
+    + (clean ? tlv('62', tlv('08', clean)) : '') + '6304';
+  return s + crc16(s);
+}
+let qrLib = null;
+function loadQrLib(){
+  if (window.qrcode) return Promise.resolve();
+  if (!qrLib) qrLib = new Promise((ok, fail) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+    sc.onload = () => window.qrcode ? ok() : fail(new Error('Thư viện QR tải lỗi'));
+    sc.onerror = () => { qrLib = null; fail(new Error('Không tải được thư viện QR')); };
+    document.head.appendChild(sc);
+  });
+  return qrLib;
+}
+async function makeQr(s, amount, info){
+  const account = String(s.bankAccount || '').replace(/\s/g,'');
+  if (!account) return '';
+  const code = String(s.bankCode || '').trim().toUpperCase();
+  const bank = BANKS.find(b => b[0] === code);
+  if (!bank) {
+    // Ngân hàng không có trong danh sách: dùng ảnh của vietqr.io
+    return 'https://img.vietqr.io/image/' + encodeURIComponent(code) + '-' + encodeURIComponent(account) + '-qr_only.png?amount=' + (Number(amount)||0) + '&addInfo=' + encodeURIComponent(info||'') + '&accountName=' + encodeURIComponent(s.bankHolder||'');
+  }
+  await loadQrLib();
+  const qr = window.qrcode(0, 'M'); qr.addData(vietQrPayload(bank[2], account, Number(amount)||0, info)); qr.make();
+  return qr.createDataURL(6, 2);
+}
+
+/* Chế độ xem thử: giả lập máy chủ bằng bộ nhớ trình duyệt */
+const DEMO = (() => {
+  const K = 'bookingDemo.v1';
+  const load = () => { try { return JSON.parse(localStorage.getItem(K)) || null; } catch(e){ return null; } };
+  const save = d => { try { localStorage.setItem(K, JSON.stringify(d)); } catch(e){} };
+  let d = load() || { settings:{company:'Tên thương hiệu của bạn', staffName:'Họ tên của bạn', staffPhone:'0900000000', staffEmail:'', bankCode:'VCB', bankAccount:'', bankHolder:'', footer:'', idPrefix:'BK'}, logo:'', bookings:[] };
+  return {
+    apiInit: () => Object.assign(JSON.parse(JSON.stringify(d)), { version: NEED_SERVER }),
+    apiSaveBooking: b => {
+      if (!b.id){ const max = Math.max(d.lastIdNo||0, d.bookings.reduce((m,x)=>Math.max(m, parseInt(String(x.id).replace(/\D/g,''),10)||0), 0)); d.lastIdNo = max+1; b.id = (d.settings.idPrefix||'BK') + String(max+1).padStart(6,'0'); }
+      b.updatedAt = new Date().toISOString();
+      const i = d.bookings.findIndex(x => x.id === b.id);
+      if (i >= 0) d.bookings[i] = b; else d.bookings.push(b);
+      save(d); return b;
+    },
+    apiDeleteBooking: id => { const n = d.bookings.length; d.bookings = d.bookings.filter(x => x.id !== id); if (d.bookings.length === n) throw new Error('Không tìm thấy booking ' + id); save(d); return true; },
+    apiSaveSettings: s => { Object.assign(d.settings, s); save(d); return d.settings; },
+    apiUploadLogo: url => { d.logo = url; save(d); return url; },
+    apiRemoveLogo: () => { d.logo = ''; save(d); return true; },
+    apiQr: (amount, info) => d.settings.bankAccount ? ('https://img.vietqr.io/image/' + (encodeURIComponent(d.settings.bankCode)) + '-' + (encodeURIComponent(d.settings.bankAccount)) + '-qr_only.png?amount=' + (amount) + '&addInfo=' + (encodeURIComponent(info)) + '&accountName=' + (encodeURIComponent(d.settings.bankHolder||''))) : ''
+  };
+})();
+
+/* ================= TIỆN ÍCH ================= */
+const el = id => document.getElementById(id);
+const pad = (n,l=2) => String(n).padStart(l,'0');
+const money = v => Number(String(v ?? '').replace(/\D/g,'')) || 0;
+const fmtMoney = n => (Number(n)||0).toLocaleString('vi-VN').replace(/,/g,'.');
+const fmtDate = s => { if(!s) return ''; const [y,m,d] = String(s).slice(0,10).split('-'); return d ? ((d) + '/' + (m) + '/' + (y)) : s; };
+const fmtDateTime = s => { if(!s) return ''; const [d,t] = String(s).split('T'); return fmtDate(d) + (t ? ' ' + (t+':00').slice(0,8) : ''); };
+const nowLocal = () => { const d=new Date(); return ((d.getFullYear()) + '-' + (pad(d.getMonth()+1)) + '-' + (pad(d.getDate())) + 'T' + (pad(d.getHours())) + ':' + (pad(d.getMinutes())) + ':' + (pad(d.getSeconds()))); };
+const isoDay = d => ((d.getFullYear()) + '-' + (pad(d.getMonth()+1)) + '-' + (pad(d.getDate())));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const setText = (id, v) => { el(id).textContent = v ?? ''; };
+function toast(msg, ms=2500){ const t=el('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display='none', ms); }
+
+/* ================= DỮ LIỆU ================= */
+let SETTINGS = {}, LOGO = '', BOOKINGS = [];
+const FORM_FIELDS = ['id','bookedAt','status','custName','custPhone','custEmail','custType','source','request','payment','note','hotel','address','checkIn','checkOut','nights','rooms','roomType','bedType','unitPrice','extraBed','extraBedNote','otherSvc','otherSvcNote','total','paid','due','dueDate','supplier','cost','supplierPaid','profit','includes','policy','internalNote'];
+const MONEY_FIELDS = ['unitPrice','extraBed','otherSvc','total','paid','due','cost','profit'];
+const DEFAULTS = {};
+let totalManual = false, dirty = false;
+
+function readForm(){
+  const b = {};
+  FORM_FIELDS.forEach(k => { b[k] = el(k).value; });
+  MONEY_FIELDS.forEach(k => { b[k] = money(b[k]); });
+  b.nights = Number(b.nights)||0; b.rooms = Number(b.rooms)||1;
+  return b;
+}
+function fillForm(b){
+  if (b.status != null) b = Object.assign({}, b, { status: normStatus(b.status) });
+  FORM_FIELDS.forEach(k => {
+    let v = b[k] ?? DEFAULTS[k] ?? '';
+    if (MONEY_FIELDS.includes(k)) v = fmtMoney(v);
+    el(k).value = v;
+  });
+  const opt = [...el('policyPreset').options].find(o => o.value === el('policy').value);
+  el('policyPreset').value = opt ? opt.value : '';
+  totalManual = b.total != null && money(b.total) !== autoTotal();
+  dirty = false;
+  syncDeleteBtn();
+  render();
+}
+function syncDeleteBtn(){ el('btnDelete').style.display = el('id').value ? '' : 'none'; }
+function newBooking(){
+  const t = new Date(), t2 = new Date(Date.now()+864e5);
+  fillForm({ bookedAt: nowLocal(), status:'Đã đặt KS', checkIn: isoDay(t), checkOut: isoDay(t2), rooms:1, extraBed:0, otherSvc:0, paid:0, cost:0, policy:el('policyPreset').options[0].value });
+  totalManual = false; render();
+}
+
+/* ================= TÍNH TOÁN ================= */
+function nights(){
+  const n = Math.round((new Date(el('checkOut').value) - new Date(el('checkIn').value)) / 864e5);
+  return isFinite(n) && n > 0 ? n : 0;
+}
+function autoTotal(){
+  return money(el('unitPrice').value) * nights() * (Number(el('rooms').value)||1) + money(el('extraBed').value) + money(el('otherSvc').value);
+}
+
+/* ================= VẼ PHIẾU ================= */
+let qrKey = '', qrTimer;
+function render(){
+  const n = nights();
+  el('nights').value = n;
+  if (!totalManual) el('total').value = fmtMoney(autoTotal());
+  const total = money(el('total').value), paid = money(el('paid').value), due = Math.max(0, total - paid);
+  el('due').value = fmtMoney(due);
+  el('profit').value = fmtMoney(total - money(el('cost').value));
+
+  el('vLogo').innerHTML = LOGO ? ('<img src="' + (LOGO) + '" alt="">') : ('<div class="name">' + (esc(SETTINGS.company||'')) + '</div>');
+  setText('vBookedAt', fmtDateTime(el('bookedAt').value));
+  setText('vId', el('id').value || '(lưu để tạo mã)');
+  setText('vName', el('custName').value);
+  setText('vPhone', el('custPhone').value);
+  setText('vEmail', el('custEmail').value);
+  setText('vRequest', el('request').value);
+  setText('vPayment', el('payment').value);
+  setText('vNote', el('note').value);
+  setText('vTotal', fmtMoney(total) + ' VND');
+  el('vPaidRow').style.display = paid > 0 ? '' : 'none';
+  el('vDueRow').style.display = paid > 0 ? '' : 'none';
+  setText('vPaid', fmtMoney(paid) + ' VND');
+  setText('vDue', fmtMoney(due) + ' VND' + (el('dueDate').value && due > 0 ? (' (hạn ' + (fmtDate(el('dueDate').value)) + ')') : ''));
+  el('vStaff').innerHTML = ('Họ tên: <b>' + (esc(SETTINGS.staffName)) + '</b><br>Điện thoại: <b>' + (esc(SETTINGS.staffPhone)) + '</b>') + (SETTINGS.staffEmail ? ('<br>Email: <b>' + (esc(SETTINGS.staffEmail)) + '</b>') : '');
+
+  setText('vHotel', el('hotel').value.toUpperCase());
+  setText('vAddress', el('address').value);
+  setText('vIn', fmtDate(el('checkIn').value));
+  setText('vOut', fmtDate(el('checkOut').value));
+  setText('vNights', n);
+  setText('vRooms', el('rooms').value);
+  setText('vRoomType', el('roomType').value);
+  setText('vBed', el('bedType').value);
+  setText('vExtra', fmtMoney(money(el('extraBed').value)) + ' VND');
+  setText('vExtraNote', el('extraBedNote').value ? '(' + el('extraBedNote').value + ')' : '');
+  setText('vOther', fmtMoney(money(el('otherSvc').value)) + ' VND');
+  setText('vOtherNote', el('otherSvcNote').value ? '(' + el('otherSvcNote').value + ')' : '');
+  const lines = el('includes').value.split('\n').map(s => s.trim()).filter(Boolean);
+  el('vIncludes').innerHTML = lines.length ? 'Giá phòng bao gồm:<br>' + lines.map(l => '✓ ' + esc(l)).join('<br>') : '';
+  setText('vPolicy', el('policy').value);
+  setText('vFoot', SETTINGS.footer || '');
+  el('vFoot').style.display = SETTINGS.footer ? '' : 'none';
+
+  // Khối chuyển khoản + QR
+  const showBank = SETTINGS.bankAccount && due > 0 && el('payment').value === 'Chuyển khoản ngân hàng';
+  el('vBank').style.display = showBank ? '' : 'none';
+  if (showBank){
+    const info = el('id').value || 'BOOKING';
+    el('vBankText').innerHTML = ('<h4>Thông tin chuyển khoản</h4>Ngân hàng: <b>' + (esc(SETTINGS.bankCode)) + '</b><br>Số tài khoản: <b>' + (esc(SETTINGS.bankAccount)) + '</b><br>Chủ tài khoản: <b>' + (esc(SETTINGS.bankHolder)) + '</b><br>Số tiền: <b>' + (fmtMoney(due)) + ' VND</b><br>Nội dung: <b>' + (esc(info)) + '</b>');
+    const key = [SETTINGS.bankCode, SETTINGS.bankAccount, due, info].join('|');
+    if (key !== qrKey){
+      qrKey = key; clearTimeout(qrTimer);
+      qrTimer = setTimeout(() => call('apiQr', due, info).then(src => {
+        if (qrKey !== key) return;
+        el('vQr').style.display = src ? '' : 'none';
+        if (src) el('vQr').src = src;
+        fit();
+      }).catch(() => { el('vQr').style.display = 'none'; }), 600);
+    }
+  }
+  fit();
+}
+function fit(){
+  const v = el('voucher'), w = el('sizer').clientWidth;
+  if (!w) return;
+  const s = Math.min(1, w / 794);
+  v.style.transform = ('scale(' + (s) + ')');
+  el('sizer').style.height = (v.offsetHeight * s) + 'px';
+}
+
+/* ================= LƯU / XUẤT ================= */
+async function saveBooking(silent){
+  if (!el('custName').value.trim()){ toast('⚠️ Nhập tên khách trước khi lưu'); el('custName').focus(); throw new Error('missing'); }
+  const btns = document.querySelectorAll('.actionbar button'); btns.forEach(b => b.disabled = true);
+  try{
+    const saved = await call('apiSaveBooking', readForm());
+    el('id').value = saved.id; syncDeleteBtn();
+    const i = BOOKINGS.findIndex(x => x.id === saved.id);
+    if (i >= 0) BOOKINGS[i] = saved; else BOOKINGS.push(saved);
+    dirty = false; render(); renderList();
+    if (!silent) toast('✅ Đã lưu ' + saved.id);
+    return saved;
+  } catch(e){
+    if (e.message !== 'missing') toast('❌ Lỗi khi lưu: ' + (e.message || e), 5000);
+    throw e;
+  } finally { btns.forEach(b => b.disabled = false); }
+}
+const fileName = () => (el('id').value || 'Booking') + (el('custName').value ? '_' + el('custName').value.trim().replace(/\s+/g,'_') : '');
+
+el('btnSave').onclick = () => saveBooking().catch(()=>{});
+el('btnPdf').onclick = async () => {
+  try { await saveBooking(true); } catch(e){ return; }
+  const old = document.title; document.title = fileName();
+  setTimeout(() => { window.print(); document.title = old; }, 300);
+};
+el('btnPng').onclick = async () => {
+  try { await saveBooking(true); } catch(e){ return; }
+  toast('Đang tạo ảnh...', 15000);
+  try { await loadHtml2canvas(); } catch(e){ toast('❌ ' + e.message + '. Hãy dùng nút PDF / In.', 6000); return; }
+  const v = el('voucher'), old = v.style.transform;
+  v.style.transform = 'none';
+  try{
+    const c = await html2canvas(v, { scale:2, backgroundColor:'#fff', useCORS:true });
+    const a = document.createElement('a'); a.download = fileName() + '.png'; a.href = c.toDataURL('image/png');
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('✅ Đã tải ảnh phiếu');
+  } catch(e){ toast('❌ Không tạo được ảnh: ' + e.message, 5000); }
+  finally { v.style.transform = old; fit(); }
+};
+el('btnNew').onclick = () => {
+  if (dirty && !confirm('Booking hiện tại chưa lưu. Bỏ qua và tạo booking mới?')) return;
+  newBooking(); window.scrollTo(0,0); el('custName').focus();
+};
+
+el('btnDelete').onclick = async () => {
+  const id = el('id').value; if (!id) return;
+  const name = el('custName').value.trim();
+  if (!confirm('Xóa vĩnh viễn booking ' + id + (name ? ' - ' + name : '') + '?\n\nSau khi xóa sẽ không khôi phục được trong app.\nNếu khách chỉ hủy phòng, nên đổi trạng thái thành "Đã hủy" thay vì xóa.')) return;
+  const btns = document.querySelectorAll('.actionbar button'); btns.forEach(b => b.disabled = true);
+  try {
+    await call('apiDeleteBooking', id);
+    BOOKINGS = BOOKINGS.filter(x => x.id !== id);
+    renderList(); newBooking();
+    toast('🗑️ Đã xóa ' + id);
+  } catch(e){ toast('❌ Không xóa được: ' + (e.message || e), 5000); }
+  finally { btns.forEach(b => b.disabled = false); }
+};
+
+/* ================= SỰ KIỆN FORM ================= */
+document.querySelectorAll('#viewEdit .form-panel input, #viewEdit .form-panel select, #viewEdit .form-panel textarea')
+  .forEach(el => el.addEventListener('input', () => { dirty = true; render(); }));
+el('total').addEventListener('input', () => { totalManual = true; });
+el('btnAuto').onclick = () => { totalManual = false; render(); };
+document.querySelectorAll('.money').forEach(el => el.addEventListener('blur', () => { el.value = fmtMoney(money(el.value)); render(); }));
+el('policyPreset').addEventListener('change', () => { if (el('policyPreset').value) el('policy').value = el('policyPreset').value; render(); });
+el('paid').addEventListener('input', () => {
+  const total = money(el('total').value), paid = money(el('paid').value);
+  if (paid > 0 && paid < total && el('status').value === 'Đã đặt KS') el('status').value = 'Đã cọc';
+  if (total > 0 && paid >= total && ['Đã đặt KS','Đã cọc'].includes(el('status').value)) el('status').value = 'Đã thanh toán đủ';
+});
+window.addEventListener('resize', fit);
+window.addEventListener('beforeunload', e => { if (dirty){ e.preventDefault(); e.returnValue=''; } });
+
+/* ================= TAB ================= */
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function showTab(id){
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === id));
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === id));
+  if (id === 'viewEdit') fit();
+  if (id === 'viewList') renderList();
+  if (id === 'viewSettings') fillSettings();
+  window.scrollTo(0,0);
+}
+
+/* ================= DANH SÁCH ================= */
+const statusClass = s => ({'Đã đặt KS':'s-dat','Đã cọc':'s-coc','Đã thanh toán đủ':'s-du','Hoàn thành':'s-xong','Đã hủy':'s-huy'}[s] || '');
+function fillMonths(){
+  const set = new Set(BOOKINGS.map(b => String(b.bookedAt).slice(0,7)).filter(Boolean));
+  const d = new Date(); set.add(((d.getFullYear()) + '-' + (pad(d.getMonth()+1))));
+  const cur = el('fMonth').value || ((d.getFullYear()) + '-' + (pad(d.getMonth()+1)));
+  el('fMonth').innerHTML = '<option value="">Tất cả các tháng</option>' + [...set].sort().reverse().map(m => ('<option value="' + (m) + '">Tháng ' + (m.slice(5)) + '/' + (m.slice(0,4)) + '</option>')).join('');
+  el('fMonth').value = cur;
+}
+function renderList(){
+  fillMonths();
+  const q = el('q').value.trim().toLowerCase(), m = el('fMonth').value, st = el('fStatus').value;
+  const inMonth = BOOKINGS.filter(b => !m || String(b.bookedAt).startsWith(m));
+  const live = inMonth.filter(b => b.status !== 'Đã hủy');
+  const sum = (arr, k) => arr.reduce((t,b) => t + (Number(b[k])||0), 0);
+  const allDue = sum(BOOKINGS.filter(b => b.status !== 'Đã hủy'), 'due');
+  el('stats').innerHTML = [
+    ['Số booking', live.length, inMonth.length - live.length ? ((inMonth.length - live.length) + ' booking đã hủy không tính') : ''],
+    ['Doanh thu', fmtMoney(sum(live,'total')), 'Tổng tiền bán cho khách'],
+    ['Đã thu', fmtMoney(sum(live,'paid')), 'Tiền khách đã chuyển'],
+    ['Còn phải thu', fmtMoney(sum(live,'due')), m ? ('Tất cả các tháng: ' + fmtMoney(allDue)) : 'Khách còn nợ'],
+    ['Lãi', fmtMoney(sum(live,'profit')), 'Doanh thu trừ giá vốn'],
+  ].map(([k,v,sub]) => ('<div class="stat"><div class="k">' + (k) + '</div><div class="v">' + (v) + '</div>' + (sub ? ('<div class="s">' + (sub) + '</div>') : '') + '</div>')).join('');
+
+
+  const list = inMonth.filter(b => (!st || (st === '__done' ? stayedOut(b) : b.status === st)) &&
+      (!q || [b.id,b.custName,b.custPhone,b.hotel,b.supplier].join(' ').toLowerCase().includes(q)))
+    .sort((a,b) => String(b.bookedAt).localeCompare(String(a.bookedAt)));
+  el('cards').innerHTML = list.length ? list.map(b => ('<div class="card" data-id="' + (esc(b.id)) + '"><div class="top"><div><div class="id">' + (esc(b.id)) + ' · ' + (fmtDateTime(b.bookedAt).slice(0,10)) + '</div><div class="name">' + (esc(b.custName)) + (stayedOut(b) ? ('<span class="stayed' + (Number(b.due) > 0 ? ' owe' : '') + '">' + (Number(b.due) > 0 ? '✓ Đã ở xong · còn nợ' : '✓ Đã ở xong') + '</span>') : '') + '</div></div>' + statusPicker(b) + '</div><div class="meta">🏨 ' + (esc(b.hotel)) + ' · ' + (fmtDate(b.checkIn)) + ' → ' + (fmtDate(b.checkOut)) + ' · 📞 ' + (esc(b.custPhone)) + '</div><div class="money"><span>Tổng: <b>' + (fmtMoney(b.total)) + '</b></span><span class="paid-v">Đã thu: <b>' + (fmtMoney(b.paid)) + '</b></span>' + (Number(b.due) > 0 && b.status !== 'Đã hủy' ? ('<span class="due">Còn nợ: ' + (fmtMoney(b.due)) + '</span>') : '') + '<span>Lãi: <b>' + (fmtMoney(b.profit)) + '</b></span>' + (b.supplierPaid && b.supplierPaid !== 'Đã trả đủ' && b.status !== 'Đã hủy' ? ('<span>NCC: ' + (esc(b.supplierPaid)) + '</span>') : '') + '</div></div>')).join('') : '<div class="empty">Chưa có booking nào phù hợp.</div>';
+}
+const STATUSES = ['Đã đặt KS','Đã cọc','Đã thanh toán đủ','Đã hủy'];
+/* Trạng thái cũ (trước khi gọn lại) đổi sang trạng thái mới */
+const normStatus = s => ({'Mới':'Đã đặt KS','':'Đã đặt KS','Hoàn thành':'Đã thanh toán đủ'}[s] ?? s);
+/* Khách đã ở xong = đã qua ngày trả phòng (app tự biết, không cần bấm) */
+const stayedOut = b => b.status !== 'Đã hủy' && !!b.checkOut && String(b.checkOut).slice(0,10) <= isoDay(new Date());
+function statusPicker(b){
+  return '<label class="chip st-wrap ' + statusClass(b.status) + '" title="Bấm để đổi trạng thái"><select class="st-select" data-id="' + esc(b.id) + '">' +
+    STATUSES.map(x => '<option' + (x === b.status ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label>';
+}
+
+/* Đổi trạng thái ngay trong danh sách (không cần mở biểu mẫu) */
+async function changeStatus(sel){
+  const id = sel.dataset.id, b = BOOKINGS.find(x => x.id === id);
+  if (!b) return;
+  const to = sel.value, nb = Object.assign({}, b, { status: to });
+  const total = Number(b.total)||0, paid = Number(b.paid)||0;
+  if (to === 'Đã thanh toán đủ' && paid < total) {
+    if (!confirm('Khách ' + (b.custName||'') + ' đã trả đủ ' + fmtMoney(total) + ' đ?\n\nApp sẽ ghi: Đã thu = ' + fmtMoney(total) + ', Còn lại = 0.')) { sel.value = b.status; return; }
+    nb.paid = total; nb.due = 0;
+  } else if (to === 'Đã cọc' && paid === 0) {
+    const ans = prompt('Khách ' + (b.custName||'') + ' đã cọc bao nhiêu tiền? (tổng ' + fmtMoney(total) + ' đ)', '');
+    if (ans === null) { sel.value = b.status; return; }
+    const dep = money(ans);
+    if (dep <= 0 || dep >= total) { toast('⚠️ Số tiền cọc phải lớn hơn 0 và nhỏ hơn tổng tiền', 4000); sel.value = b.status; return; }
+    nb.paid = dep; nb.due = total - dep;
+  }
+  sel.disabled = true;
+  try {
+    const saved = await call('apiSaveBooking', nb);
+    const i = BOOKINGS.findIndex(x => x.id === id); if (i >= 0) BOOKINGS[i] = saved;
+    if (el('id').value === id && !dirty) fillForm(saved);
+    renderList();
+    toast('✅ ' + id + ': ' + to);
+  } catch(e){
+    sel.value = b.status; sel.disabled = false;
+    toast('❌ Không đổi được trạng thái: ' + (e.message || e), 5000);
+  }
+}
+el('cards').addEventListener('change', e => { const s = e.target.closest('.st-select'); if (s) changeStatus(s); });
+['q','fMonth','fStatus'].forEach(id => el(id).addEventListener('input', renderList));
+el('cards').addEventListener('click', e => {
+  if (e.target.closest('.st-wrap')) return;
+  const c = e.target.closest('.card'); if (!c) return;
+  const b = BOOKINGS.find(x => x.id === c.dataset.id);
+  if (b) openReport(b.id);
+});
+
+/* ================= BÁO CÁO TIỀN 1 BOOKING ================= */
+let RP_ID = '';
+function rpLine(label, value, cls, sub){
+  return '<div class="rp-line' + (cls === 'big' ? ' big' : '') + '"><span class="l">' + label + '</span><span class="r' + (cls && cls !== 'big' ? ' ' + cls : '') + '">' + value + (sub ? '<small>' + sub + '</small>' : '') + '</span></div>';
+}
+function openReport(id){
+  const b = BOOKINGS.find(x => x.id === id); if (!b) return;
+  RP_ID = id;
+  const n = (v) => Number(v) || 0;
+  const total = n(b.total), paid = n(b.paid), due = n(b.due), cost = n(b.cost), profit = n(b.profit);
+  const nightsN = n(b.nights), roomsN = n(b.rooms) || 1, unit = n(b.unitPrice);
+  const room = unit * nightsN * roomsN;
+  const pct = total > 0 ? Math.min(100, Math.round(paid / total * 100)) : 0;
+  const margin = total > 0 ? Math.round(profit / total * 1000) / 10 : 0;
+  const cancelled = b.status === 'Đã hủy';
+  const overdue = due > 0 && b.dueDate && String(b.dueDate) < isoDay(new Date());
+
+  el('rpTitle').textContent = (b.custName || '(chưa có tên)');
+  el('rpSub').innerHTML = '<span>' + esc(b.id) + '</span><span class="chip ' + statusClass(b.status) + '">' + esc(b.status) + '</span>' +
+    (stayedOut(b) ? '<span class="stayed' + (due > 0 ? ' owe' : '') + '">' + (due > 0 ? '✓ Đã ở xong · còn nợ' : '✓ Đã ở xong') + '</span>' : '');
+
+  const kpi = (k, v, bg) => '<div class="rp-kpi" style="background:var(' + bg + ')"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
+  let h = '';
+  if (cancelled) h += '<div class="rp-sec" style="border-color:var(--bad)"><div class="rp-note rp-red" style="padding-top:12px">Booking đã hủy: không tính vào doanh thu, đã thu, còn nợ và lãi.</div></div>';
+  h += '<div class="rp-kpis">' + kpi('Doanh thu', fmtMoney(total), '--c-cyan') + kpi('Đã thu', fmtMoney(paid), '--c-yellow') +
+       kpi('Còn phải thu', fmtMoney(due), '--c-orange') + kpi('Lãi', fmtMoney(profit), '--c-purple') + '</div>';
+  h += '<div class="rp-bar"><span style="width:' + pct + '%"></span></div><div class="rp-barlbl"><span>Khách đã trả ' + pct + '%</span><span>' + (due > 0 ? 'Còn ' + fmtMoney(due) + ' đ' : 'Đã đủ tiền') + '</span></div>';
+
+  h += '<div class="rp-sec"><h3>Thông tin phòng</h3>' +
+    rpLine('Khách sạn', esc(b.hotel || '—')) +
+    rpLine('Nhận phòng → Trả phòng', esc(fmtDate(b.checkIn)) + ' → ' + esc(fmtDate(b.checkOut)), '', nightsN + ' đêm · ' + roomsN + ' phòng') +
+    rpLine('Loại phòng / giường', esc([b.roomType, b.bedType].filter(Boolean).join(' · ') || '—')) +
+    rpLine('Khách', esc([b.custType, b.source].filter(Boolean).join(' · ') || '—'), '', esc(b.custPhone || '')) + '</div>';
+
+  h += '<div class="rp-sec"><h3>Tiền khách trả</h3>' +
+    rpLine('Tiền phòng', fmtMoney(room), '', fmtMoney(unit) + ' × ' + nightsN + ' đêm × ' + roomsN + ' phòng') +
+    (n(b.extraBed) ? rpLine('Giường phụ', fmtMoney(b.extraBed), '', esc(b.extraBedNote || '')) : '') +
+    (n(b.otherSvc) ? rpLine('Dịch vụ khác', fmtMoney(b.otherSvc), '', esc(b.otherSvcNote || '')) : '') +
+    (total !== room + n(b.extraBed) + n(b.otherSvc) ? rpLine('Điều chỉnh tay', fmtMoney(total - room - n(b.extraBed) - n(b.otherSvc)), '', 'Tổng đã được gõ đè') : '') +
+    rpLine('Tổng khách phải trả', fmtMoney(total) + ' đ', 'big') +
+    rpLine('Đã thu', fmtMoney(paid), 'rp-green', esc(b.payment || '')) +
+    rpLine('Còn phải thu', fmtMoney(due), due > 0 ? 'rp-red' : '', due > 0 && b.dueDate ? ('Hạn: ' + esc(fmtDate(b.dueDate)) + (overdue ? ' · ĐÃ QUÁ HẠN' : '')) : '') + '</div>';
+
+  h += '<div class="rp-sec"><h3>Chi phí &amp; lãi</h3>' +
+    rpLine('Nhà cung cấp', esc(b.supplier || '—')) +
+    rpLine('Giá vốn (trả nhà cung cấp)', fmtMoney(cost), '', 'Tình trạng: ' + esc(b.supplierPaid || '—')) +
+    rpLine('Lãi', fmtMoney(profit) + ' đ', 'big') +
+    rpLine('Tỷ suất lãi', margin + '%', profit < 0 ? 'rp-red' : '', 'Lãi ÷ Doanh thu') + '</div>';
+
+  if (b.internalNote) h += '<div class="rp-sec"><h3>Ghi chú nội bộ</h3><div class="rp-note">' + esc(b.internalNote) + '</div></div>';
+  h += '<div class="hint" style="margin:2px 0 12px">Cập nhật lúc ' + esc(fmtDateTime(b.updatedAt || b.bookedAt)) + '</div>';
+  el('rpBody').innerHTML = h;
+  el('reportModal').style.display = 'flex';
+  document.body.classList.add('rp-open');
+  el('rpClose').focus();
+}
+function closeReport(){ el('reportModal').style.display = 'none'; document.body.classList.remove('rp-open'); RP_ID = ''; }
+el('rpClose').onclick = closeReport;
+el('reportModal').addEventListener('click', e => { if (e.target === el('reportModal')) closeReport(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && RP_ID) closeReport(); });
+el('rpEdit').onclick = () => {
+  const b = BOOKINGS.find(x => x.id === RP_ID); if (!b) return;
+  if (dirty && el('id').value !== b.id && !confirm('Booking đang sửa chưa lưu. Bỏ qua?')) return;
+  closeReport(); showTab('viewEdit'); fillForm(b); window.scrollTo(0,0);
+};
+el('rpPrint').onclick = () => {
+  const old = document.title; document.title = 'BaoCao_' + RP_ID;
+  document.body.classList.add('print-report');
+  setTimeout(() => { window.print(); document.title = old; document.body.classList.remove('print-report'); }, 200);
+};
+
+/* ================= CÀI ĐẶT ================= */
+const S_KEYS = ['company','footer','staffName','staffPhone','staffEmail','bankCode','bankAccount','bankHolder','idPrefix'];
+function fillSettings(){ S_KEYS.forEach(k => el('s_'+k).value = SETTINGS[k] || ''); el('s_logo').value=''; }
+el('btnSaveSettings').onclick = async () => {
+  const s = {}; S_KEYS.forEach(k => s[k] = el('s_'+k).value.trim());
+  s.bankHolder = s.bankHolder.toUpperCase();
+  try { SETTINGS = await call('apiSaveSettings', s); qrKey=''; render(); toast('✅ Đã lưu cài đặt'); }
+  catch(e){ toast('❌ ' + (e.message||e), 5000); }
+};
+el('s_logo').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 2*1024*1024){ toast('Ảnh lớn quá 2MB, hãy chọn ảnh nhỏ hơn'); return; }
+  const r = new FileReader();
+  r.onload = async () => { try { LOGO = await call('apiUploadLogo', r.result); render(); toast('✅ Đã cập nhật logo'); } catch(err){ toast('❌ ' + (err.message||err), 5000); } };
+  r.readAsDataURL(f);
+});
+el('btnRemoveLogo').onclick = async () => { await call('apiRemoveLogo'); LOGO=''; render(); toast('Đã xóa logo'); };
+
+/* ================= KHỞI ĐỘNG ================= */
+FORM_FIELDS.forEach(k => DEFAULTS[k] = el(k).value);
+if (IS_DEMO) el('demoBar').style.display = '';
+/* Hiện số phiên bản, báo đỏ nếu Code.gs và Index.html lệch nhau */
+function showVersion(server){
+  const m = /bản\s*(\d+)/.exec(server || '');
+  const ok = !!m && Number(m[1]) >= NEED_SERVER;
+  el('verBox').innerHTML = 'Phiên bản trang (GitHub): <b>' + esc(PAGE_VERSION) + '</b><br>Phiên bản cổng (Code.gs): <b>' + esc(server || 'không rõ') + '</b> ' + (ok ? '✅' : '⚠️');
+  el('verTag').textContent = (PAGE_VERSION.split('·')[1] || PAGE_VERSION).trim();
+  if (!ok) showError('⚠️ Code.gs trên Google đang là bản cũ (' + (server || 'không rõ') + '). Trang này cần Code.gs từ bản ' + NEED_SERVER + ' trở lên.');
+}
+function startApp(){
+  toast('Đang tải dữ liệu...', 20000);
+  return call('apiInit').then(d => {
+    showVersion(d.version || '');
+    SETTINGS = d.settings || {}; LOGO = d.logo || ''; BOOKINGS = (d.bookings || []).map(b => Object.assign(b, { status: normStatus(b.status) }));
+    newBooking(); renderList();
+    el('toast').style.display = 'none';
+  }).catch(e => {
+    el('toast').style.display = 'none';
+    if (e.code === 'WRONG_PASSWORD') return;   // đã hiện màn hình mật khẩu
+    if (e.code === 'LOCKED' || e.code === 'NO_PASSWORD') { showLogin(e.message); return; }
+    showError('Không tải được dữ liệu từ Google Sheets: ' + (e.message||e));
+  });
+}
+function showLogin(msg){
+  el('loginBox').style.display = '';
+  el('loginErr').textContent = msg || '';
+  el('loginErr').style.display = msg ? 'block' : 'none';
+  el('loginPw').value = '';
+  setTimeout(() => el('loginPw').focus(), 50);
+}
+el('loginForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const pw = el('loginPw').value.trim();
+  if (!pw) return;
+  el('loginBtn').disabled = true; el('loginBtn').textContent = 'Đang kiểm tra...';
+  try {
+    await gate('ping', {}, pw);
+    setPw(pw);
+    el('loginBox').style.display = 'none';
+    startApp();
+  } catch(e) {
+    showLogin(e.code === 'WRONG_PASSWORD' ? 'Sai mật khẩu, hãy thử lại.\n(Sai 10 lần thì cổng tự khóa 15 phút.)' : (e.message || String(e)));
+  } finally {
+    el('loginBtn').disabled = false; el('loginBtn').textContent = '🔓 Mở sổ';
+  }
+});
+el('btnLogout').onclick = () => {
+  if (!confirm('Đăng xuất? Lần sau mở trang sẽ phải nhập lại mật khẩu.')) return;
+  setPw(''); location.reload();
+};
+if (IS_DEMO || getPw()) startApp(); else showLogin('');
+</script>
+</body>
+</html>
